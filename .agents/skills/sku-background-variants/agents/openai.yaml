@@ -1,0 +1,4 @@
+interface:
+  display_name: "SKU 防比价换背景"
+  short_description: "默认自然融合商品与暖色渐变或针织背景，保留原色和款式，支持多套 SKU 图"
+  default_prompt: "用 $sku-background-variants 给上传的商品图自然融合换背景，按我指定的背景和套数制作，保持商品原色和细节。"
