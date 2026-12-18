@@ -17,6 +17,12 @@
   SKILL.md
   agents/openai.yaml
   references/template.md
+  references/revision-workflow.md
+  references/product-integrity.md
+  references/quality.md
+  scripts/quality.py
+  references/delivery.md
+  scripts/detail_tools.py
   references/photography.md
   scripts/photo_review.py
   references/product-workflow.md
@@ -34,7 +40,7 @@
 
 ### 固化下游工作流
 
-复制本包 references/photography.md、scripts/photo_review.py、references/product-workflow.md、references/delivery.md、scripts/detail_tools.py 到相同相对位置，复制 references/work-records.md 并删去仅首次蒸馏及安装时使用的段落。记录流程版本 3.0.0，与视觉模板版本分开。模板中附上每个模块的购买问题、证据需求和承接顺序，多源时保存采用维度和冲突取舍。
+复制本包 references/revision-workflow.md、references/product-integrity.md、references/quality.md、scripts/quality.py、references/photography.md、scripts/photo_review.py、references/product-workflow.md、references/delivery.md、scripts/detail_tools.py 到相同相对位置，复制 references/work-records.md 并删去仅首次蒸馏及安装时使用的段落。记录流程版本 3.2.0，与视觉模板版本分开。模板中附上每个模块的购买问题、证据需求和承接顺序，多源时保存采用维度和冲突取舍。
 
 检查并修正相对链接：`product-workflow.md` 引用同目录记录文件时使用 `work-records.md`。这些文件应是专用包自己的快照，不是通用 Skill 的绝对路径或调用指令。不得把蒸馏、是否保存、命名创建新 Skill 的流程复制为专用 Skill 的日常入口，避免每次复用再次创建 Skill。
 
@@ -43,7 +49,7 @@
 为新 Skill 编写有实际名称与实际内容的 `SKILL.md`：
 
 - frontmatter 的 description 明确「内置用户命名的这套详情模板，用新商品图片制作同风格详情页」，写出这套模板真实可辨认的风格特征；避免声称适用于所有风格的蒸馏任务。
-- 写明此 Skill 已完成模板蒸馏。记录 metadata.version 为 "3.0.0"。固化摄影特征与失真过滤规则。调用后先读取本包 `references/photography.md`，按阶段执行，再读本包 `references/template.md` 和 `references/product-workflow.md`，必要时查看本包风格素材，再进入商品分析。
+- 写明此 Skill 已完成模板蒸馏。记录 metadata.version 为 "3.2.0"。固化摄影特征与失真过滤规则。入口明确支持局部返修与空间透视，用户纠错优先读取 references/revision-workflow.md，制作前和交付前分别链接 references/product-integrity.md 和 references/quality.md。首次制作时读取本包 `references/photography.md`，按阶段执行，再读本包 `references/template.md` 和 `references/product-workflow.md`，必要时查看本包风格素材，再进入商品分析。
 - 有商品图时直接分析卖点、建议页数、按模式给出逐页画面与文案，不要求原详情图、重新命名、重新保存，也不因只收到商品图就跳过文案与去留确认直接生图。
 - 没有商品图时只请用户提供商品图；用户补充规格为可选信息，仅在相应主张确需依据时提问。不得把规格、平台等非必要信息都设为强制门槛。
 - 保持商品外观保真、事实依据、按模式确认与授权、实际生图及视觉检查规则。当前商品的确认记录不写回模板。

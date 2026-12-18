@@ -1,4 +1,5 @@
 """Local contact sheets, verified ZIP and per-image metrics."""
+import quality
 import argparse, csv, hashlib, json, re, zipfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -100,10 +101,12 @@ def batch(src,out,pack):
             require(list(image.size)==p['size'],f"{p['id']} actual {image.size}")
             require(image.getchannel('A').getbbox() and any(l!=h for l,h in image.getextrema()),'empty image')
         items.append((p,path,digest))
+    if pack:
+        max_bytes=quality.inspect_set(plan,pages,src.parent)
     out.mkdir(parents=True,exist_ok=False)
     sheets(items,out)
-    write_csv(out/'report.csv',['id','version','width','height','approved','sha256'],
-              [[p['id'],p['version'],*p['size'],p.get('approved') is True,h] for p,_,h in items])
+    write_csv(out/'report.csv',['id','version','width','height','approved','sha256','bytes'],
+              [[p['id'],p['version'],*p['size'],p.get('approved') is True,h,path.stat().st_size] for p,path,h in items])
     write_csv(out/'metrics.csv',fields,[[p['id'],p['version'],p.get('variable','')]+['']*8 for p,_,_ in items])
     if pack:
         temp=out/'images.partial'
@@ -112,6 +115,8 @@ def batch(src,out,pack):
                 raw=path.read_bytes()
                 require(hashlib.sha256(raw).hexdigest()==digest,'source changed')
                 archive.writestr(f"image-{p['id']}-{p['version']}{path.suffix}",raw)
+        entries=[(f"image-{p['id']}-{p['version']}{path.suffix}",h) for p,path,h in items]
+        quality.verify_zip(temp,entries,max_bytes)
         temp.rename(out/'images.zip')
 
 

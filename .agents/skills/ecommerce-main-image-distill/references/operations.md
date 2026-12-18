@@ -6,6 +6,8 @@
 
 ## 自动检查
 
+先读 [文件与质检](quality.md)。下例仅作 preview 输入。pack 必须为每张成品补齐 review 和经复核的 approved，输出报告含文件字节。
+
 由助手在工作区准备 UTF-8 JSON，从本技能目录调用 Python 3.10+ 和 Pillow。路径以清单为基准。expected 为本批计划张数，size 为计划实际像素。id、version 用短英文数字编号。每次给新输出路径。
 
 ```json

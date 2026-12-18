@@ -1,4 +1,5 @@
 """Offline layout and delivery helpers. No in-place edits."""
+import quality
 import argparse
 import hashlib
 import json
@@ -69,6 +70,30 @@ def render_preview(images, out):
         sheet.save(out/f"preview-{start//9+1:02}.png")
 
 
+def reading_preview(files,final,out):
+    # Split by page boundaries to cap memory and support mixed proportions.
+    strips, height, part = [], 0, 0
+    def flush():
+        canvas=Image.new("RGB",(360,sum(im.height for im in strips)),"white")
+        y=0
+        for im in strips:
+            canvas.paste(im,((360-im.width)//2,y))
+            y+=im.height
+        canvas.save(out/f"scroll-{part+1:02}.jpg",quality=93)
+    for _,dest,_ in files:
+        im=read_image(final/dest).convert("RGBA")
+        im.thumbnail((360,7200),Image.Resampling.LANCZOS)
+        tile=Image.new("RGB",im.size,"white")
+        tile.paste(im,mask=im.getchannel("A"))
+        if strips and height+im.height>7200:
+            flush()
+            strips, height, part=[], 0, part+1
+        strips.append(tile)
+        height+=tile.height
+    if strips:
+        flush()
+
+
 def deliver(data,base,out,long_image):
     pages = data["pages"]
     check(isinstance(data["expected"],int) and len(pages)==data["expected"]>0,"页数不符")
@@ -98,9 +123,14 @@ def deliver(data,base,out,long_image):
             thumbs.append(im.convert("RGB"))
             dest = f"{i:02}-{path.name}"
             files.append((path,dest,digest))
-            report.append(dict(id=key,order=i,file=dest,size=list(rgb.size),sha256=digest))
+            report.append(dict(id=key,order=i,file=dest,size=list(rgb.size),sha256=digest,bytes=path.stat().st_size))
         except (OSError,KeyError,ValueError,TypeError,Image.DecompressionBombError) as exc:
             errors.append(f"{i}: {exc}")
+    if not errors:
+        try:
+            max_bytes=quality.inspect_set(data,pages,base)
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            errors.append(str(exc))
     if long_image and not errors:
         widths = {p["size"][0] for p in pages}
         height = sum(p["size"][1] for p in pages)
@@ -115,6 +145,7 @@ def deliver(data,base,out,long_image):
         shutil.copyfile(path,final/dest)
         check(hashlib.sha256((final/dest).read_bytes()).hexdigest()==digest,"源文件已变化")
     render_preview(thumbs,out)
+    reading_preview(files,final,out)
     if long_image:
         canvas = Image.new("RGBA",(max(widths),height))
         y = 0
@@ -122,10 +153,19 @@ def deliver(data,base,out,long_image):
             im = read_image(final/dest)
             canvas.paste(im,(0,y))
             y += im.height
-        canvas.save(out/"long.png")
-    with zipfile.ZipFile(out/"detail.zip","x") as z:
+        canvas.save(out/"long.png",optimize=True)
+        try:
+            quality.size_check(out/"long.png",max_bytes)
+        except ValueError as exc:
+            errors.append(str(exc))
+            (out/"report.json").write_text(json.dumps(dict(pages=report,errors=errors),ensure_ascii=False,indent=2),encoding="utf8")
+            raise
+    temp=out/"detail.partial"
+    with zipfile.ZipFile(temp,"x") as z:
         for _,dest,_ in files:
             z.write(final/dest,dest)
+    quality.verify_zip(temp,[(dest,h) for _,dest,h in files],max_bytes)
+    temp.rename(out/"detail.zip")
 
 
 if __name__=="__main__":

@@ -1,4 +1,4 @@
 interface:
-  display_name: "商品详情图模板蒸馏 V3.0"
-  short_description: "摄影真实感与实拍保真，融合多套详情图提炼视觉和购买顺序，支持保存模板、三种制作模式与批量交付"
-  default_prompt: "用 $ecommerce-detail-template 分析参考详情图的风格和购买顺序，先让我选择是否保存，再按商品图策划逐页方案。"
+  display_name: "商品详情图模板蒸馏 V3.2"
+  short_description: "实拍保真、空间透视与局部返修，融合多套详情图提炼视觉和购买顺序，支持保存模板、三种制作模式与批量交付"
+  default_prompt: "用 $ecommerce-detail-template 分析参考详情图的风格和购买顺序，按商品图策划逐页方案，按需保存模板。"

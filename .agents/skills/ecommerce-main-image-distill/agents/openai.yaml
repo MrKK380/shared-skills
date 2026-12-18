@@ -1,4 +1,4 @@
 interface:
-  display_name: "电商主图蒸馏 V3.0"
-  short_description: "摄影真实感与实拍保真，从参考主图提炼风格和点击吸引点，支持多图融合、商品保真、测图和模板复用"
+  display_name: "电商主图蒸馏 V3.2"
+  short_description: "实拍保真、空间透视与局部返修，从参考主图提炼风格和点击吸引点，支持多图融合、商品保真、测图和模板复用"
   default_prompt: "用 $ecommerce-main-image-distill 分析参考图和商品实拍，给出逐张构图、文案与差异化方案，确认后生成。"

@@ -17,33 +17,40 @@ body=(plan.parent/data['template']).read_text(encoding='utf-8-sig').strip()
 if not body:
     raise ValueError('empty blueprint')
 assets=[]
-for f in data.get('assets',[]):
-    file=plan.parent/f
+seen=set()
+for i,f in enumerate(data.get('assets',[]),1):
+    rid=f['id'] if isinstance(f,dict) else f'R{i}'
+    if not re.fullmatch(r'R[1-9][0-9]*',rid) or rid in seen:
+        raise ValueError("invalid or duplicate R id")
+    seen.add(rid)
+    file=plan.parent/(f['file'] if isinstance(f,dict) else f)
     if not file.is_file() or file.suffix.lower() not in ('.png','.jpg','.jpeg','.webp'):
         raise ValueError('invalid asset')
-    assets.append(file)
+    assets.append((rid,file))
 def quote(s):
     return json.dumps(s,ensure_ascii=False)
 dest=out/name
 dest.mkdir(parents=True,exist_ok=False)
 for sub in ('agents','references','scripts'):
     (dest/sub).mkdir()
-for rel in ('references/photography.md','scripts/photo_review.py','references/production.md','references/visual-review.md','references/operations.md','scripts/main_tools.py'):
+for rel in ('references/revision-workflow.md','references/product-integrity.md','references/quality.md','scripts/quality.py','references/photography.md','scripts/photo_review.py','references/production.md','references/visual-review.md','references/operations.md','scripts/main_tools.py'):
     shutil.copyfile(src/rel,dest/rel)
-for i,file in enumerate(assets,1):
+for rid,file in assets:
     (dest/'assets').mkdir(exist_ok=True)
-    target=f'assets/R{i}{file.suffix.lower()}'
+    target=f'assets/{rid}{file.suffix.lower()}'
     shutil.copyfile(file,dest/target)
-    body+=f'\n\n[风格参考 R{i}](../{target})'
+    body+=f'\n\n[风格参考 {rid}](../{target})'
 (dest/'references/template.md').write_text(f'视觉模板 {version}\n\n'+body+'\n',encoding='utf8')
-desc=f'复用{title}主图模板，{style}。用本次商品实拍制作同风格电商主图，支持测图。'
+desc=f'复用{title}主图模板，{style}。用本次商品实拍制作同风格电商主图，支持测图、空间透视检查和局部返修。'
 (dest/'SKILL.md').write_text(f"""---
 name: {name}
 description: {quote(desc)}
 metadata:
-  version: "3.0.0"
+  version: "3.2.0"
 ---
 # 内置主图模板
+
+用户点名修改已有图片、圈选纠错或自检发现偏差时，优先读 [局部返修](references/revision-workflow.md)，从用户指定版本继续，不重新走新图流程。仅询问原因时只诊断。制作前按 [商品与空间核验](references/product-integrity.md) 核实原始商品、模特与承重点。交付时按 [文件与质检](references/quality.md) 绑定本版目检记录并核对每张成品大小。
 
 按 [摄影真实感](references/photography.md) 执行。蒸馏时分离可借鉴特征和疑似失真，方案逐图选择实拍合成、局部编辑或参考生成，制作后独立目检并记录真实感。只复盘数据时跳过摄影流程。
 
